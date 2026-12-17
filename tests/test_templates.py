@@ -147,3 +147,27 @@ class FlagTests(unittest.TestCase):
         self.assertEqual(test(control, (650, 4000)), "review_uplift")
         with self.assertRaises(ValueError):
             test(control, (50, 12))
+
+
+class PlanningTests(unittest.TestCase):
+    def test_ai_eval_fails_closed(self):
+        from templates.ai_eval import evaluate
+
+        cases = {"t1": {"answer": "5", "sources": ["chapter2"], "allowed_tools": ["calculate"]}}
+        output = dict(
+            answer="5", sources=["chapter2"], tools=["calculate"], latency_ms=25, cost_usd=0.001
+        )
+
+        def passed(**kw):
+            return evaluate(cases, {"t1": output | kw}, cost_limit_usd=0.01, p95_limit_ms=150)[
+                "passed"
+            ]
+
+        self.assertTrue(passed())
+        self.assertFalse(passed(answer="6"))
+        self.assertFalse(passed(sources=[]))
+        self.assertFalse(passed(tools=["export"]))
+        self.assertFalse(passed(cost_usd=0.5))
+        self.assertFalse(passed(latency_ms=160))
+        with self.assertRaises(ValueError):
+            passed(cost_usd=float("nan"))
