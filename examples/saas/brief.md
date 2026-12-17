@@ -1,0 +1,4 @@
+Build a local enterprise SaaS dashboard prototype as a Python standard library module product.py with synthetic in-memory fixtures and an HTML report. No network or authentication service. Caller identity is supplied by a trusted host.
+Implement dashboard(tenant, role, rows) returning escaped HTML for open tickets belonging to that tenant. Each row is a dict with tenant, title and status. Only role admin can see the report. Deny all other roles and empty tenant IDs with PermissionError.
+Support the workflow open to closed using close(tenant, role, row) returning a copy only for an admin in that tenant. Deny cross-tenant access. Reject closing twice with ValueError.
+Provide a runnable example producing a dashboard with a heading, accessible table, open ticket total and clear empty state. Include negative permission and HTML injection tests.

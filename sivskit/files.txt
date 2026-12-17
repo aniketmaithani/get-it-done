@@ -111,6 +111,15 @@ examples/education/reference/product.py
 examples/education/reference/sivs.json
 examples/education/reference/test_benchmark_record.py
 examples/education/reference/test_product.py
+examples/saas/brief.md
+examples/saas/reference/README.md
+examples/saas/reference/benchmark.py
+examples/saas/reference/product.py
+examples/saas/reference/sivs.json
+examples/saas/reference/test_benchmark.py
+examples/saas/reference/test_inspection.py
+examples/saas/reference/test_product.py
+examples/saas/reference/verify.py
 experiments/README.md
 experiments/__init__.py
 knowledge/README.md
