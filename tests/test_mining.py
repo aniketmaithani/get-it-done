@@ -63,3 +63,27 @@ class Mining(unittest.TestCase):
             self.assertNotIn("debug-identifier", json.dumps(data))
             with patch.object(subprocess, "check_output", side_effect=OSError()):
                 self.assertEqual(inventory(tmp)["counts"]["git_errors"], 1)
+
+    def test_knowledge_references_and_recommendations(self):
+        base = Path(__file__).resolve().parents[1] / "knowledge"
+        lessons = json.loads((base / "evidence-index.json").read_text())["lessons"]
+        self.assertTrue(lessons)
+        self.assertEqual(len({r["id"] for r in lessons}), len(lessons))
+        for r in lessons:
+            self.assertRegex(r["topic"], "^[a-z-]+$")
+            topic = (base / (r["topic"] + ".md")).read_text()
+            self.assertRegex(r["id"], r"^SIVS-[0-9]{3}$")
+            self.assertNotIn("source", r)
+            self.assertNotIn("**Observed** in", topic)
+            for field in (
+                "id",
+                "title",
+                "observation",
+                "root_cause",
+                "prevention",
+                "verification",
+            ):
+                self.assertTrue(r[field])
+                self.assertIn(r[field], topic)
+            self.assertIn(r["applicability"].lower(), topic)
+            self.assertTrue(r["context"])
