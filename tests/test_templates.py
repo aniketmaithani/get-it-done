@@ -171,3 +171,16 @@ class PlanningTests(unittest.TestCase):
         self.assertFalse(passed(latency_ms=160))
         with self.assertRaises(ValueError):
             passed(cost_usd=float("nan"))
+
+    def test_load_projection(self):
+        from templates.capacity import plan, ASSUMPTIONS
+
+        forecasts = list(plan(ASSUMPTIONS | {"gpu_seconds_per_request": 0}))
+        self.assertEqual(len(forecasts), 6)
+        row = forecasts[-1]
+        self.assertEqual(row["peak_concurrent"], 100000)
+        self.assertEqual(row["rps"], 20000)
+        self.assertEqual(row["gpus"], 0)
+        self.assertEqual(row["replicas"], 715)
+        with self.assertRaises(ValueError):
+            list(plan(ASSUMPTIONS | {"target_utilisation": 0}))
