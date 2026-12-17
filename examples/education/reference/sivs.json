@@ -1,0 +1,79 @@
+{
+  "requirements": {
+    "REQ-419747B80692": {
+      "files": ["product.py"],
+      "tests": [
+        "test_provider_is_named_as_mock",
+        "test_lesson_is_deterministic",
+        "test_demo_runs_with_network_blocked",
+        "test_product_imports_only_approved_stdlib_modules"
+      ]
+    },
+    "REQ-1008105EF7E3": {
+      "files": ["product.py"],
+      "tests": [
+        "test_lesson_returns_ordered_cited_questions",
+        "test_lesson_trims_document",
+        "test_lesson_skips_blank_lines_but_counts_them",
+        "test_lesson_numbers_lines_from_trimmed_document",
+        "test_lesson_preserves_interior_whitespace",
+        "test_lesson_handles_windows_line_endings",
+        "test_lesson_keeps_duplicate_lines_separate",
+        "test_lesson_preserves_non_ascii_text",
+        "test_lesson_rejects_invalid_input"
+      ]
+    },
+    "REQ-09D41841730E": {
+      "files": ["product.py"],
+      "tests": [
+        "test_progress_counts_mixed_results",
+        "test_progress_empty_list",
+        "test_progress_single_entry_boundaries",
+        "test_progress_rejects_non_boolean_entries",
+        "test_progress_rejects_non_list_input"
+      ]
+    },
+    "REQ-9B449315B4A0": {
+      "files": ["product.py"],
+      "tests": [
+        "test_demo_command_succeeds_with_clear_output",
+        "test_demo_reports_invalid_data_without_echoing_it",
+        "test_counters_record_demo_totals",
+        "test_counters_never_contain_lesson_text",
+        "test_provider_cannot_alter_source",
+        "test_progress_single_entry_boundaries"
+      ]
+    }
+  },
+  "checks": {
+    "security": [
+      "test_lesson_treats_instructions_as_plain_text",
+      "test_counters_never_contain_lesson_text",
+      "test_demo_reports_invalid_data_without_echoing_it",
+      "test_demo_runs_with_network_blocked"
+    ],
+    "reliability": [
+      "test_lesson_rejects_invalid_input",
+      "test_progress_rejects_non_boolean_entries",
+      "test_progress_rejects_non_list_input",
+      "test_demo_reports_invalid_data_without_echoing_it"
+    ],
+    "ux": [
+      "test_demo_command_succeeds_with_clear_output",
+      "test_demo_output_does_not_rely_on_colour"
+    ],
+    "performance": [
+      "test_small_workload_is_bounded",
+      "test_benchmark_is_labelled_as_local_baseline",
+      "test_benchmark_command_prints_complete_record"
+    ],
+    "observe": [
+      "test_counters_record_demo_totals",
+      "test_counters_reject_unknown_names_and_non_integers"
+    ],
+    "maintainability": [
+      "test_product_imports_only_approved_stdlib_modules",
+      "test_public_functions_are_documented"
+    ]
+  }
+}
