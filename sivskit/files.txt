@@ -1,3 +1,6 @@
+.agents/skills/elephant/SKILL.md
+.agents/skills/goldfish/SKILL.md
+.agents/skills/sivs-build/SKILL.md
 .claude/agents/sivs-accessibility.md
 .claude/agents/sivs-ai.md
 .claude/agents/sivs-analytics.md
@@ -36,6 +39,9 @@
 .claude/agents/sivs-system.md
 .claude/agents/sivs-ux.md
 .claude/settings.json
+.claude/skills/elephant/SKILL.md
+.claude/skills/goldfish/SKILL.md
+.claude/skills/sivs-build/SKILL.md
 .codex/agents/sivs-accessibility.toml
 .codex/agents/sivs-ai.toml
 .codex/agents/sivs-analytics.toml
@@ -76,12 +82,15 @@
 .codex/config.toml
 .env.example
 .gitignore
+AGENTS.md
+CLAUDE.md
 CONSTITUTION.md
 LICENSE
 Makefile
 OPERATING-MODEL.md
 README.md
 SCALE.md
+SKILL.md
 agents/roles.json
 agents/sync.py
 analytics/README.md
