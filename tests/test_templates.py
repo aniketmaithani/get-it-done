@@ -8,6 +8,7 @@ from http.client import HTTPConnection
 from types import SimpleNamespace
 
 from analytics import Events
+from experiments import arm_size, assign, evaluate
 from observability import Monitor, POLICY
 from observability.dashboard import sample, server
 
@@ -107,3 +108,42 @@ class TelemetryTests(unittest.TestCase):
             finally:
                 srv.shutdown()
                 thread.join(timeout=2)
+
+
+class FlagTests(unittest.TestCase):
+    def test_gradual_exposure_never_reassigns(self):
+        def arm(n, rollout, enabled=True, consent=True):
+            return assign(
+                "onboarding_v1",
+                str(n),
+                key=bytes(32),
+                consent=consent,
+                enabled=enabled,
+                rollout=rollout,
+            )
+
+        self.assertIsNone(arm(1, 100, enabled=False))
+        self.assertIsNone(arm(1, 100, consent=False))
+        with self.assertRaises(ValueError):
+            arm(1, 101)
+        early = {n: arm(n, 25) for n in range(500)}
+        self.assertEqual(set(early.values()), {None, "control", "treatment"})
+        for n, group in early.items():
+            if group:
+                self.assertEqual(group, arm(n, 100))
+
+    def test_evidence_thresholds(self):
+        target = arm_size(0.1, 0.02)
+        self.assertTrue(3800 < target < 3900)
+
+        def test(a, b, safe=True):
+            return evaluate(a, b, target=target, guardrail_ok=safe)["decision"]
+
+        control = (400, 4000)
+        self.assertEqual(test(control, (20, 50)), "collect")
+        self.assertEqual(test(control, (2, 4000)), "review_sparse_data")
+        self.assertEqual(test(control, (650, 4000), False), "hold")
+        self.assertEqual(test(control, control), "hold")
+        self.assertEqual(test(control, (650, 4000)), "review_uplift")
+        with self.assertRaises(ValueError):
+            test(control, (50, 12))
