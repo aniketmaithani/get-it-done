@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 import time
-from . import engines, intake, quality
+from . import engines, intake, quality, memory
 from .store import Stop, apply, digest, event, load, now, read, save, snapshot, write
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +36,9 @@ def advice(root, brief):
         return len(words.intersection(re.findall("[a-z]{4,}", str(x).lower())))
 
     lessons = sorted(index["lessons"], key=rank, reverse=True)[:5]
-    return [x["id"] + " " + x["prevention"] for x in lessons]
+    return [x["id"] + " " + x["prevention"] for x in lessons] + [
+        x["prevention"] for x in read(root / "memory/active.json", {}).values()
+    ]
 
 
 def specialists(brief):
@@ -405,6 +407,7 @@ def build(root, opt):
                 write(root / ".sivs/retrospective.json", lesson)
                 result = inspect_app(root, brief, s, opt)
                 if result["releasable"]:
+                    memory.learn(root, result)
                     save(
                         root,
                         s,

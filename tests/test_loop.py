@@ -131,6 +131,36 @@ class Workflow(unittest.TestCase):
         with self.assertRaisesRegex(Stop, "Repeated"):
             self.run_script(self.design, bad, bad)
 
+    def test_promote_rollback_and_restore(self):
+        from sivskit import memory
+
+        first = next((self.root / ".sivs/checkpoints").glob("*.json"))
+        bad = dict(files=self.files | {"product.py": "sides=3"}, remaining=[])
+        verified = self.run_script(self.design, bad, self.ok, self.approve)
+        result = read(self.root / "reports/quality.json")
+        (key,) = memory.learn(self.root, result)
+        opt = options(approve=key, rollback=None)
+        with self.assertRaises(Stop):
+            memory.evolve(self.root, opt, result)
+        path = self.root / "memory/improvement-proposals" / (key + ".json")
+        write(
+            path,
+            read(path)
+            | dict(
+                root_cause="Wrong side count",
+                prevention="Verify four sides",
+                regression_test="test_square",
+            ),
+        )
+        self.assertIn(key, memory.evolve(self.root, opt, result)["active"])
+        self.assertIn("Verify four sides", loop.advice(self.root, self.brief))
+        self.assertFalse(
+            memory.evolve(self.root, options(rollback=key, approve=None))["active"]
+        )
+        restored = memory.restore(self.root, first.name)
+        self.assertEqual(verified["usage"], restored["usage"])
+        self.assertIsNone(restored["finished_source"])
+
     def test_external_evidence_invalidates_prior_review(self):
         state = self.run_script(self.design, self.ok, self.approve)
         write(
