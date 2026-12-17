@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "events": {
+    "onboarding_started": {"channel": ["web", "mobile"]},
+    "activated": {"channel": ["web", "mobile"]},
+    "feature_used": {"feature": ["search", "share", "export"]},
+    "converted": {"channel": ["web", "mobile"]},
+    "returned": {"cohort": ["day_1", "day_7", "day_30"]},
+    "experiment_exposed": {"experiment": ["onboarding_v1"], "arm": ["control", "treatment"]},
+    "experiment_converted": {"experiment": ["onboarding_v1"], "arm": ["control", "treatment"]}
+  }
+}
