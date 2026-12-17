@@ -96,6 +96,15 @@ agents/sync.py
 analytics/README.md
 analytics/__init__.py
 analytics/catalog.json
+examples/consumer/brief.md
+examples/consumer/reference/README.md
+examples/consumer/reference/benchmark.py
+examples/consumer/reference/browser_checks.py
+examples/consumer/reference/product.py
+examples/consumer/reference/sivs.json
+examples/consumer/reference/test_onboarding.py
+examples/consumer/reference/test_regressions.py
+examples/consumer/reference/test_verification.py
 examples/education/brief.md
 examples/education/reference/README.md
 examples/education/reference/product.py

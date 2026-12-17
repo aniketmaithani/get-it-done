@@ -9,6 +9,7 @@ from sivskit import intake, quality, store
 class Regression(unittest.TestCase):
     def test_examples(self):
         cases = {
+            "consumer": ("if consent is True", "if consent", 23),
             "education": ("return sum(results)", "return len(results)", 30),
         }
         for name, (before, after, count) in cases.items():
