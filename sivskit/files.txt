@@ -81,6 +81,7 @@
 .codex/agents/sivs-ux.toml
 .codex/config.toml
 .env.example
+.github/workflows/check.yml
 .gitignore
 AGENTS.md
 ARCHITECTURE.md
