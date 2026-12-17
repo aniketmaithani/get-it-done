@@ -83,6 +83,7 @@
 .env.example
 .gitignore
 AGENTS.md
+ARCHITECTURE.md
 CLAUDE.md
 CONSTITUTION.md
 LICENSE
@@ -96,6 +97,8 @@ agents/sync.py
 analytics/README.md
 analytics/__init__.py
 analytics/catalog.json
+documentation/compatibility.md
+documentation/validation.md
 examples/consumer/brief.md
 examples/consumer/reference/README.md
 examples/consumer/reference/benchmark.py
