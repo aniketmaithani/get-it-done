@@ -149,9 +149,28 @@ def inspect_app(root, brief, state, opt):
     external = read(root / "reports/verification.json", {})
     if external.get("source") != check["source"]:
         external = {}
-    failures = external.get("failed", [])
+    chrome = read(root / "reports/browser.json", {})
+    if chrome.get("source") != check["source"]:
+        chrome = {}
+    if (
+        getattr(opt, "browser", False)
+        and files
+        and not chrome
+        and ("preview.py" in files or "index.html" in files)
+    ):
+        from .browser import capture
+
+        chrome = capture(root, files, check["source"], opt.timeout)
+    if chrome:
+        external = dict(external, chrome=chrome)
+    elif getattr(opt, "browser", False):
+        check["reasons"].append(
+            "Browser evidence missing. Provide a standalone index.html or preview.py that prints one standalone HTML page."
+        )
+    failures = external.get("failed", []) + chrome.get("failed", [])
     if failures:
         check["reasons"].extend(failures)
+    if failures or (getattr(opt, "browser", False) and not chrome):
         check["valid"] = False
         check["dimensions"]["ux"] = False
     check["external"] = external
@@ -272,6 +291,9 @@ def build(root, opt):
         clarifications=brief["questions"],
         profile=brief["profile"],
         specialist_checks=specialists(brief),
+        browser="Supply standalone index.html or preview.py that prints self-contained HTML. The host runs Chrome separately."
+        if getattr(opt, "browser", False)
+        else "External browser validation is separate. Never launch browsers from the acceptance sandbox.",
         lessons=advice(root, brief),
     )
     if "design" not in s:

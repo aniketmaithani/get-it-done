@@ -170,3 +170,18 @@ class Workflow(unittest.TestCase):
         self.assertFalse(
             loop.inspect_app(self.root, self.brief, state, options())["releasable"]
         )
+
+    def test_browser_proof_required_and_failures_block(self):
+        state = self.run_script(self.design, self.ok, self.approve)
+        self.assertFalse(
+            loop.inspect_app(self.root, self.brief, state, options(browser=True))[
+                "valid"
+            ]
+        )
+        write(
+            self.root / "reports/browser.json",
+            dict(source=state["finished_source"], failed=["overflow"]),
+        )
+        report = loop.inspect_app(self.root, self.brief, state, options())
+        self.assertIn("overflow", report["reasons"])
+        self.assertFalse(report["valid"])
