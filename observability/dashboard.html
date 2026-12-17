@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service health · Sivs</title>
+<style>
+:root {color-scheme:dark;--muted:#b0bfbd;--accent:#74e7c1;--rule:#314343}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1516;color:#f4f7f4;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:72rem;padding:2rem 4vw 4rem;margin:auto}
+header,nav,.title{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding-bottom:1.2rem;border-bottom:1px solid var(--rule)}
+strong,th,dt,.tag{font:600 .78rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06rem}
+strong{font-size:1rem;color:var(--accent)}
+a{color:var(--accent);text-underline-offset:.28em;padding:.6rem 0}
+a:focus-visible{outline:3px solid #caffea;outline-offset:4px}
+h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:600;letter-spacing:-.04em;margin:0}
+.title{margin-top:2rem}
+h2{margin:0;font-size:1.3rem}
+p,th,dt{color:var(--muted)}
+p{margin:.3rem 0 1rem}
+.tag{display:block;color:var(--accent);border:1px solid currentColor;border-radius:2rem;padding:.65rem 1rem}
+.warn{color:#ffbc82}
+ul{margin:0;padding-left:1.25rem}
+dl,.columns{display:grid;gap:1.5rem}
+dl{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));background:#162626;padding:1.6rem;margin:1.5rem 0 2.5rem;border-radius:1rem}
+dd{margin:.33rem 0 0;font-size:2.35rem;font-weight:500}
+.columns{grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr))}
+section{min-width:0;margin-bottom:2rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+th,td{text-align:left;padding:.9rem .3rem;border-bottom:1px solid var(--rule)}
+th:last-child,td:last-child{text-align:right}
+@media(max-width:500px){main{padding-top:1rem}dl{gap:1rem}dl>div{display:flex;align-items:center;justify-content:space-between}dd{font-size:1.45rem}td{font-size:.88rem}th{font-size:.66rem}.title{margin-top:1rem}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Sivs</strong><nav aria-label="Console"><a href="/">Refresh</a><a href="/snapshot">JSON</a><a href="/metrics">Metrics</a></nav></header>
+<div class="title"><h1>Service health</h1><span class="tag $attention">$status</span></div>
+<p>$mode · Last $window seconds · Refresh to update</p>
+<div class="warn">$alerts</div>
+<dl><div><dt>Requests</dt><dd>$requests</dd></div><div><dt>Server errors</dt><dd>$errors</dd></div><div><dt>p95 latency</dt><dd>$latency</dd></div></dl>
+<div class="columns">
+<section><h2>Route traffic</h2><p>Since process start</p>$routes</section>
+<section><h2>Resource signals</h2><p>Latest sample in the window</p>$gauges</section>
+</div>
+<section><h2>Product events</h2><p>Consented counts since process start</p>$events</section>
+</main>
+</body>
+</html>

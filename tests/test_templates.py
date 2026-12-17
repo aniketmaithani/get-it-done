@@ -1,8 +1,15 @@
 """Executable contract checks for the reusable service components."""
 
+import json
+import threading
 import unittest
+from contextlib import nullcontext
+from http.client import HTTPConnection
+from types import SimpleNamespace
 
 from analytics import Events
+from observability import Monitor, POLICY
+from observability.dashboard import sample, server
 
 
 class TelemetryTests(unittest.TestCase):
@@ -19,3 +26,84 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(
             events.snapshot(), [{"event": "activated", "fields": {"channel": "web"}, "count": 2}]
         )
+
+    def test_errors_are_observed_and_content_is_excluded(self):
+        logs, attrs = [], {}
+        span = SimpleNamespace(
+            set_attribute=attrs.__setitem__, get_span_context=lambda: SimpleNamespace(trace_id=16)
+        )
+
+        def trace(route, **kw):
+            self.assertEqual(route, "catalogue")
+            self.assertFalse(kw["record_exception"] or kw["set_status_on_exception"])
+            return nullcontext(span)
+
+        app = Monitor(
+            ["catalogue"], log=logs.append, tracer=SimpleNamespace(start_as_current_span=trace)
+        )
+        with self.assertRaisesRegex(RuntimeError, "private"):
+            with app.request("catalogue") as req:
+                raise RuntimeError("private")
+        self.assertEqual(json.loads(logs[0])["request_id"], req.id)
+        self.assertEqual(attrs["http.response.status_code"], 500)
+        self.assertNotIn("private", logs[0] + app.metrics())
+        with self.assertRaises(ValueError):
+            app.record("catalogue?query=private", 200, 100)
+        with self.assertRaises(ValueError):
+            app.gauge("queue_depth", float("nan"))
+
+    def test_log_outage_does_not_change_result(self):
+        def unavailable(line):
+            raise BrokenPipeError
+
+        app = Monitor(["checkout"], log=unavailable)
+        with app.request("checkout") as req:
+            req.status = 201
+        with self.assertRaisesRegex(RuntimeError, "original"):
+            with app.request("checkout"):
+                raise RuntimeError("original")
+        self.assertIn("sivs_dropped_logs_total 2", app.metrics())
+
+    def test_time_window_and_alerts(self):
+        now = 100.0
+        monitor = Monitor(["route"], clock=lambda: now)
+        self.assertIsNone(monitor.snapshot()["error_ratio"])
+        for i in range(20):
+            monitor.record("route", 503 if i == 0 else 200, 1000 if i >= 18 else 80)
+        monitor.gauge("db_pool_pct", 99)
+        self.assertEqual(
+            set(monitor.snapshot()["alerts"]), {"db_pool_pct", "error_ratio", "p95_ms"}
+        )
+        self.assertIn("sivs_alerts 3", monitor.metrics())
+        now += POLICY["window_seconds"]
+        self.assertEqual(monitor.snapshot()["requests"], 0)
+        self.assertEqual(monitor.snapshot()["alerts"], [])
+        self.assertIn('status="5xx"} 1', monitor.metrics())
+
+    def test_dashboard_uses_live_counters(self):
+        monitor, events = Monitor(["catalogue", "checkout"]), Events()
+        sample(monitor, events)
+        with server(monitor, events, port=0, demo=True, ready=lambda: False) as srv:
+            thread = threading.Thread(target=srv.serve_forever, daemon=True)
+            thread.start()
+            try:
+
+                def get(path, **headers):
+                    conn = HTTPConnection(*srv.server_address, timeout=2)
+                    try:
+                        conn.request("GET", path, headers=headers)
+                        r = conn.getresponse()
+                        return r.status, r.read().decode()
+                    finally:
+                        conn.close()
+
+                self.assertEqual(get("/health/ready")[0], 503)
+                self.assertEqual(get("/health/live")[0], 200)
+                self.assertEqual(get("/", Host="external.local")[0], 403)
+                self.assertIn("Server errors above 2.0%", get("/")[1])
+                self.assertIn("sivs_requests_total", get("/metrics")[1])
+                monitor.record("checkout", 200, 25)
+                self.assertEqual(json.loads(get("/snapshot")[1])["service"]["requests"], 121)
+            finally:
+                srv.shutdown()
+                thread.join(timeout=2)

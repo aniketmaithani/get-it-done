@@ -1,0 +1,11 @@
+{
+  "window_seconds": 300,
+  "min_requests": 20,
+  "max_error_ratio": 0.02,
+  "max_p95_ms": 750,
+  "capacity": 10000,
+  "max_queue_depth": 100,
+  "max_gpu_utilization_pct": 95,
+  "max_db_pool_pct": 90,
+  "max_browser_lcp_ms": 2500
+}
